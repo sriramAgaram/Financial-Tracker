@@ -2,6 +2,7 @@ const express = require('express');
 const app = express();
 const dotenv = require('dotenv');
 const cors = require('cors');
+const path = require('path');
 const { globalLimiter, burstLimiter, authLimiter } = require('./middleware/rateLimiter');
 
 app.set('trust proxy', 1); // for real users ip 
@@ -18,6 +19,7 @@ app.use(cors());
 dotenv.config();
 const port = process.env.PORT || 8080
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(burstLimiter);
 app.use(globalLimiter);
 
@@ -29,8 +31,6 @@ app.use('/data', dataRoute);
 app.use('/cron', cronRoute);
 app.use('/user', userRoute);
 app.use('/ledger', ledgerRoute);
-
-
 
 app.listen(port, "0.0.0.0", () => {
   console.log(`Listening on ${port}`);
