@@ -18,6 +18,16 @@ const ledgerRoute = require('./router/ledger.route');
 app.use(cors());
 dotenv.config();
 const port = process.env.PORT || 8080
+// Logger middleware to print API calls in terminal
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    console.log(`[${req.method}] ${req.originalUrl} - ${res.statusCode} (${duration}ms)`);
+  });
+  next();
+});
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(burstLimiter);
